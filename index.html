@@ -270,4 +270,333 @@
   <div class="modal-bg" id="addModal">
     <div class="modal">
       <h3>新增我的專屬語錄</h3>
-      <textarea id="newText" placeholder="寫下一句想鼓勵自己或祝福自己的話..."></textarea
+      <textarea id="newText" placeholder="寫下一句想鼓勵自己或祝福自己的話..."></textarea>
+      <input type="text" id="newSub" placeholder="補充小提醒（可留空）" />
+      <select id="newCat">
+        <option value="comfort">溫柔安慰</option>
+        <option value="cheer">加油打氣</option>
+        <option value="luck">好運祝福</option>
+        <option value="chill">放空療癒</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" id="cancelAddBtn">取消</button>
+        <button class="btn btn-save" id="saveAddBtn">存進卡池</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fav Modal -->
+  <div class="modal-bg" id="favModal">
+    <div class="modal">
+      <h3>❤️ 我的收藏語錄</h3>
+      <div class="fav-list" id="favList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" id="closeFavBtn">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CAT_LABELS = { comfort: "溫柔安慰", cheer: "加油打氣", luck: "好運祝福", chill: "放空療癒" };
+    const CAT_EMOJIS = { comfort: "🍵", cheer: "🔥", luck: "🍀", chill: "☁️" };
+
+    const DEFAULT_QUOTES = [
+      // comfort (15)
+      { id: "c1", cat: "comfort", text: "今天不用做到一百分，有好好照顧自己就已經很棒了。", sub: "先深呼吸一下，剩下的慢慢來。" },
+      { id: "c2", cat: "comfort", text: "累了就先停下來休息，這不是偷懶，是在幫自己充電。", sub: "你已經很努力撐到現在了。" },
+      { id: "c3", cat: "comfort", text: "允許自己偶爾心情不好，雲散開後陽光一直都在。", sub: "不用急著馬上變開心。" },
+      { id: "c4", cat: "comfort", text: "不管別人怎麼看，你的人生節奏本來就只需要自己舒服。", sub: "慢一點沒關係，走穩比較重要。" },
+      { id: "c5", cat: "comfort", text: "你不用隨時都那麼堅強，偶爾想依賴、想放空都是可以的。", sub: "對自己溫柔一點吧。" },
+      { id: "c6", cat: "comfort", text: "今天的煩惱不一定要今天解決，先去吃頓好吃的再說。", sub: "吃飽了世界會柔和很多。" },
+      { id: "c7", cat: "comfort", text: "那些沒說出口的委屈，你其實不需要一直硬吞下去。", sub: "你的感受本來就很珍貴。" },
+      { id: "c8", cat: "comfort", text: "就算是太陽，每天也會準時下山休息。", sub: "別把自己逼得太緊。" },
+      { id: "c9", cat: "comfort", text: "做錯或搞砸了一點小事，不會抹掉你過去所有的努力。", sub: "你依然是一個很棒的人。" },
+      { id: "c10", cat: "comfort", text: "如果你現在覺得很重，那就先把不屬於你的期待放下。", sub: "你只需要對自己負責。" },
+      { id: "c11", cat: "comfort", text: "難過的時候不需要強裝沒事，給自己一個大大的擁抱。", sub: "明天會比今天輕鬆一點。" },
+      { id: "c12", cat: "comfort", text: "有些事急不來，就像花開也需要自己的時間。", sub: "放心，你沒有落後任何人。" },
+      { id: "c13", cat: "comfort", text: "今天的你已經盡力了，這就完全足夠了。", sub: "晚安，或好好休息一下吧。" },
+      { id: "c14", cat: "comfort", text: "偶爾覺得迷惘沒關係，代表你正在認真感受生活。", sub: "答案會在路上慢慢出現。" },
+      { id: "c15", cat: "comfort", text: "你不需要討好每一個人，先把自己哄開心就贏一半了。", sub: "你值得被好好對待。" },
+
+      // cheer (15)
+      { id: "h1", cat: "cheer", text: "你比自己想像的還要強大，以前難熬的日子不也都走過來了嗎？", sub: "再給自己一點點信任。" },
+      { id: "h2", cat: "cheer", text: "不用一次看見整條樓梯，先踏穩眼前這一步就好。", sub: "做一點點也是在前進。" },
+      { id: "h3", cat: "cheer", text: "把注意力放在你做得到的小事上，自信會一點一點長回來。", sub: "今天先完成一件小事就很讚。" },
+      { id: "h4", cat: "cheer", text: "每一次重新開始，都是帶著經驗升級的你。", sub: "你正在變得越來越厲害。" },
+      { id: "h5", cat: "cheer", text: "哪怕今天只前進了 1%，也比停在原地更靠近目標。", sub: "小小的一步也很有力量。" },
+      { id: "h6", cat: "cheer", text: "別低估自己堅持下來的力量，時間會給你最好的回報。", sub: "你一直都在累積好運。" },
+      { id: "h7", cat: "cheer", text: "敢去嘗試、敢去改變的你，本身就已經很耀眼了。", sub: "放手去做吧，你可以的。" },
+      { id: "h8", cat: "cheer", text: "把「我不行」換成「我先試試看」，很多門就會自己打開。", sub: "你其實很有潛力。" },
+      { id: "h9", cat: "cheer", text: "現在覺得困難的事，回頭看時往往只是你故事裡的一小段。", sub: "未來你一定會謝謝現在的自己。" },
+      { id: "h10", cat: "cheer", text: "別怕慢，只怕一直懷疑自己；穩穩走，一定會到。", sub: "你已經很接近突破了。" },
+      { id: "h11", cat: "cheer", text: "你的直覺跟經驗都很棒，相信自己做的決定。", sub: "往前走就對了。" },
+      { id: "h12", cat: "cheer", text: "每一個低谷都是為了讓你看清真正重要的東西。", sub: "準備好迎接下一個上升期吧。" },
+      { id: "h13", cat: "cheer", text: "不用跟誰比較，今天的你只要比昨天更自在就超棒。", sub: "你走的是自己的路。" },
+      { id: "h14", cat: "cheer", text: "想做的事情就先動手做五分鐘，靈感跟勇氣都會跟上。", sub: "你已經開始了，超厲害！" },
+      { id: "h15", cat: "cheer", text: "你身上有別人學不來的優點，只是你太習慣它了。", sub: "記得多誇獎自己幾句。" },
+
+      // luck (15)
+      { id: "l1", cat: "luck", text: "願你今天遇見的所有小事，都剛剛好偏向你這邊。", sub: "好運正在路上。" },
+      { id: "l2", cat: "luck", text: "祝你吃得好、睡得香，心裡沒有煩心事，錢包永遠鼓鼓的。", sub: "這就是最棒的日常。" },
+      { id: "l3", cat: "luck", text: "有些意想不到的好事，正在悄悄朝你走來。", sub: "保持一點點期待吧。" },
+      { id: "l4", cat: "luck", text: "願你所盼皆如願，所行皆坦途，平安又順心。", sub: "今天也是被祝福的一天。" },
+      { id: "l5", cat: "luck", text: "祝你今天出門都綠燈、排隊都很快、想吃的都剛好有。", sub: "生活裡的小確幸都會屬於你。" },
+      { id: "l6", cat: "luck", text: "好消息正在靠近，麻煩的事都在慢慢退散。", sub: "好事發生中 ✨" },
+      { id: "l7", cat: "luck", text: "願你身邊都是溫柔、真誠、讓你覺得舒服的人。", sub: "壞情緒與小人全部退散。" },
+      { id: "l8", cat: "luck", text: "你的努力不會白費，接下來會有很棒的收穫等著你。", sub: "準備好接收好運吧。" },
+      { id: "l9", cat: "luck", text: "祝你睡醒就有好心情，一整天都順順利利、沒有鳥事。", sub: "平安就是最大的福氣。" },
+      { id: "l10", cat: "luck", text: "願你心裡想的那件事，最後的結果比你期待的還要好。", sub: "宇宙正在幫你安排中。" },
+      { id: "l11", cat: "luck", text: "財運、健康、好心情，今天通通給你加滿。", sub: "你值得所有美好的事物。" },
+      { id: "l12", cat: "luck", text: "所有的轉彎都是為了遇見更好的風景與機會。", sub: "好運永遠站在你這邊。" },
+      { id: "l13", cat: "luck", text: "祝你接下來每一天都有一件讓你忍不住笑出來的小事。", sub: "快樂其實很簡單。" },
+      { id: "l14", cat: "luck", text: "願你身體健康、精神飽滿，去想去的地方都一路順風。", sub: "平安快樂最重要。" },
+      { id: "l15", cat: "luck", text: "好事多磨沒關係，因為最好的常常最後才出現。", sub: "你的幸運時刻快到了。" },
+
+      // chill (15)
+      { id: "x1", cat: "chill", text: "把手機放旁邊五分鐘，看看窗外或喝一口水，什麼都不想。", sub: "大腦偶爾也需要重開機。" },
+      { id: "x2", cat: "chill", text: "不用每件事都有意義，發呆、放空、吃點心本身就很有意義。", sub: "今天允許自己廢一下。" },
+      { id: "x3", cat: "chill", text: "生活不是趕路，記得感受風吹過來的感覺。", sub: "慢下來才看得到風景。" },
+      { id: "x4", cat: "chill", text: "如果覺得吵雜，就戴上耳機放一首喜歡的歌吧。", sub: "這是屬於你自己的小世界。" },
+      { id: "x5", cat: "chill", text: "今天最大的任務，就是讓自己舒服一點。", sub: "其他事明天再說。" },
+      { id: "x6", cat: "chill", text: "喝一杯溫熱的飲料，讓緊繃的肩膀慢慢放鬆下來。", sub: "吸氣、吐氣，好多了。" },
+      { id: "x7", cat: "chill", text: "不需要急著回覆每一則訊息，先回自己內心的訊息。", sub: "你的平靜最優先。" },
+      { id: "x8", cat: "chill", text: "洗個熱水澡，把今天的疲憊跟不好的能量都沖掉。", sub: "又是清爽的自己了。" },
+      { id: "x9", cat: "chill", text: "偶爾躲進自己的小宇宙充充電，一點都不奇怪。", sub: "獨處是很棒的療癒。" },
+      { id: "x10", cat: "chill", text: "天塌下來還有高個子頂著，今天先早點睡吧。", sub: "很多事睡一覺就沒事了。" },
+      { id: "x11", cat: "chill", text: "去吃一樣你最喜歡的美食，給自己一點甜頭。", sub: "快樂要即時補充。" },
+      { id: "x12", cat: "chill", text: "把眉頭鬆開、下巴放鬆，你現在其實很安全。", sub: "一切都會慢慢好起來。" },
+      { id: "x13", cat: "chill", text: "今天的標準降到最低：有呼吸、有吃飯，就過關了。", sub: "就是這麼簡單。" },
+      { id: "x14", cat: "chill", text: "留一點時間給自己喜歡但沒什麼用的小事。", sub: "那正是生活可愛的地方。" },
+      { id: "x15", cat: "chill", text: "像貓一樣伸個懶腰，找到一個最舒服的姿勢窩著吧。", sub: "好好享受這一刻。" }
+    ];
+
+    let customQuotes = JSON.parse(localStorage.getItem("blessing_custom") || "[]");
+    let favIds = JSON.parse(localStorage.getItem("blessing_favs") || "[]");
+    let activeCat = "all";
+    let currentQuote = DEFAULT_QUOTES[0];
+
+    const card = document.getElementById("card");
+    const cardTag = document.getElementById("cardTag");
+    const cardEmoji = document.getElementById("cardEmoji");
+    const quoteText = document.getElementById("quoteText");
+    const quoteSub = document.getElementById("quoteSub");
+    const cardFooter = document.getElementById("cardFooter");
+    const favBtn = document.getElementById("favBtn");
+
+    function getAllQuotes() {
+      return [...DEFAULT_QUOTES, ...customQuotes];
+    }
+
+    function renderCard(q) {
+      currentQuote = q;
+      const all = getAllQuotes();
+      cardTag.textContent = CAT_LABELS[q.cat] || "祝福";
+      cardEmoji.textContent = CAT_EMOJIS[q.cat] || "✨";
+      quoteText.textContent = q.text;
+      quoteSub.textContent = q.sub || "";
+      quoteSub.style.display = q.sub ? "block" : "none";
+      favBtn.textContent = favIds.includes(q.id) ? "❤️" : "🤍";
+      cardFooter.textContent = `目前卡池共 ${all.length} 張 · 點下方再抽一張`;
+    }
+
+    function drawOne() {
+      const pool = getAllQuotes().filter(q => activeCat === "all" || q.cat === activeCat);
+      if (!pool.length) return;
+      let next = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && next.id === currentQuote.id) {
+        next = pool[(pool.indexOf(next) + 1) % pool.length];
+      }
+      card.classList.add("pop");
+      setTimeout(() => {
+        renderCard(next);
+        card.classList.remove("pop");
+      }, 160);
+    }
+
+    // Mode Switching
+    const modeCardBtn = document.getElementById("modeCardBtn");
+    const modeChatBtn = document.getElementById("modeChatBtn");
+    const cardPanel = document.getElementById("cardPanel");
+    const chatPanel = document.getElementById("chatPanel");
+
+    modeCardBtn.onclick = () => {
+      modeCardBtn.classList.add("active");
+      modeChatBtn.classList.remove("active");
+      cardPanel.classList.add("active");
+      chatPanel.classList.remove("active");
+    };
+    modeChatBtn.onclick = () => {
+      modeChatBtn.classList.add("active");
+      modeCardBtn.classList.remove("active");
+      chatPanel.classList.add("active");
+      cardPanel.classList.remove("active");
+    };
+
+    // Category tabs
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        drawOne();
+      };
+    });
+
+    document.getElementById("drawBtn").onclick = drawOne;
+
+    favBtn.onclick = () => {
+      const id = currentQuote.id;
+      favIds = favIds.includes(id) ? favIds.filter(x => x !== id) : [...favIds, id];
+      localStorage.setItem("blessing_favs", JSON.stringify(favIds));
+      favBtn.textContent = favIds.includes(id) ? "❤️" : "🤍";
+    };
+
+    // Add Custom Modal
+    const addModal = document.getElementById("addModal");
+    document.getElementById("openAddBtn").onclick = () => addModal.classList.add("open");
+    document.getElementById("cancelAddBtn").onclick = () => addModal.classList.remove("open");
+    document.getElementById("saveAddBtn").onclick = () => {
+      const text = document.getElementById("newText").value.trim();
+      const sub = document.getElementById("newSub").value.trim();
+      const cat = document.getElementById("newCat").value;
+      if (!text) return;
+      const newItem = { id: "c" + Date.now(), cat, text, sub };
+      customQuotes.push(newItem);
+      localStorage.setItem("blessing_custom", JSON.stringify(customQuotes));
+      document.getElementById("newText").value = "";
+      document.getElementById("newSub").value = "";
+      addModal.classList.remove("open");
+      renderCard(newItem);
+    };
+
+    // Fav Modal
+    const favModal = document.getElementById("favModal");
+    const favList = document.getElementById("favList");
+    document.getElementById("openFavBtn").onclick = () => {
+      const favs = getAllQuotes().filter(q => favIds.includes(q.id));
+      favList.innerHTML = favs.length ? "" : `<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0;">還沒有收藏的語錄，看到喜歡的就點愛心吧！</div>`;
+      favs.forEach(q => {
+        const el = document.createElement("div");
+        el.className = "fav-item";
+        el.innerHTML = `
+          <div>
+            <div class="fav-item-text">${q.text}</div>
+            <div class="fav-item-tag">${CAT_LABELS[q.cat] || "祝福"}</div>
+          </div>
+          <button class="del-btn" title="移除收藏">✕</button>
+        `;
+        el.querySelector(".del-btn").onclick = () => {
+          favIds = favIds.filter(x => x !== q.id);
+          localStorage.setItem("blessing_favs", JSON.stringify(favIds));
+          if (currentQuote.id === q.id) favBtn.textContent = "🤍";
+          document.getElementById("openFavBtn").click();
+        };
+        favList.appendChild(el);
+      });
+      favModal.classList.add("open");
+    };
+    document.getElementById("closeFavBtn").onclick = () => favModal.classList.remove("open");
+
+    // Offline AI Listening Engine
+    const chatWrap = document.getElementById("chatWrap");
+    const chatInput = document.getElementById("chatInput");
+    const sendChatBtn = document.getElementById("sendChatBtn");
+
+    const RESPONSES = [
+      {
+        keys: ["累", "疲", "操", "睏", "撐不住", "不想動", "倦"],
+        reply: "聽起來你真的消耗掉很多力氣了，辛苦你了。現在不需要再硬撐著做什麼了不起的事，能停下來喘口氣就已經很棒。",
+        cat: "comfort"
+      },
+      {
+        keys: ["難過", "想哭", "傷心", "委屈", "心累", "孤單", "失落", "低落"],
+        reply: "我聽見你的難過了，真的不用急著振作，也不用勉強自己笑。覺得委屈的時候就好好感受一下，我陪你待在這裡。",
+        cat: "comfort"
+      },
+      {
+        keys: ["焦慮", "緊張", "擔心", "害怕", "煩", "壓力", "亂", "慌"],
+        reply: "腦袋裡同時轉著好多事一定很緊繃吧。先把肩膀放下來、慢慢吐一口氣，我們不用一次解決全部，只要顧好眼前這一小步就好。",
+        cat: "chill"
+      },
+      {
+        keys: ["工作", "上班", "老闆", "同事", "加班", "案子", "客戶", "考試", "課業"],
+        reply: "面對這些事情真的很消耗精神，你已經比自己想像的做得更好了。下班或休息的時候，就把那些煩人的事留在門外吧。",
+        cat: "cheer"
+      },
+      {
+        keys: ["氣", "生氣", "討厭", "火大", "鳥事", "傻眼", "崩潰", "煩死"],
+        reply: "遇到這種事會火大真的太正常了！你完全有資格生氣，但別讓不值得的人或事，偷走你接下來的好心情。",
+        cat: "chill"
+      },
+      {
+        keys: ["睡", "失眠", "睡不著", "熬夜", "半夜"],
+        reply: "睡不著的時候越強迫自己反而越焦慮，不如先閉上眼睛、讓身體放鬆就好，就算只是躺著休息也算有充到電喔。",
+        cat: "chill"
+      },
+      {
+        keys: ["迷惘", "不知道", "沒方向", "放棄", "沒意義", "卡住"],
+        reply: "不知道接下來要往哪走其實很正常，那代表你正在尋找真正適合自己的步調，而不是盲目跟著別人跑。",
+        cat: "cheer"
+      },
+      {
+        keys: ["開心", "順利", "好運", "太棒", "成功", "喜歡", "爽", "幸福"],
+        reply: "太替你開心了！要把這份好心情好好記在心裡，你完全值得這份快樂與順利。",
+        cat: "luck"
+      }
+    ];
+
+    function getAiReply(text) {
+      const matched = RESPONSES.find(r => r.keys.some(k => text.includes(k)));
+      const cat = matched ? matched.cat : "luck";
+      const pool = getAllQuotes().filter(q => q.cat === cat);
+      const blessing = pool[Math.floor(Math.random() * pool.length)] || DEFAULT_QUOTES[0];
+      const reply = matched
+        ? matched.reply
+        : "謝謝你願意說出來，我有認真聽見喔。不管現在遇到什麼，記得你不是一個人，事情都會慢慢往好的方向走。";
+      return { reply, blessing };
+    }
+
+    function sendChat() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      const uBubble = document.createElement("div");
+      uBubble.className = "bubble user";
+      uBubble.textContent = text;
+      chatWrap.appendChild(uBubble);
+      chatInput.value = "";
+      chatWrap.scrollTop = chatWrap.scrollHeight;
+
+      setTimeout(() => {
+        const { reply, blessing } = getAiReply(text);
+        const aBubble = document.createElement("div");
+        aBubble.className = "bubble ai";
+        aBubble.innerHTML = `
+          <div>${reply}</div>
+          <div class="blessing-box">送給你的一句祝福：<br/>「${blessing.text}」</div>
+          <button class="save-mini">❤️ 收藏這句祝福</button>
+        `;
+        aBubble.querySelector(".save-mini").onclick = (e) => {
+          if (!favIds.includes(blessing.id)) {
+            favIds.push(blessing.id);
+            localStorage.setItem("blessing_favs", JSON.stringify(favIds));
+          }
+          e.target.textContent = "✅ 已加入收藏";
+        };
+        chatWrap.appendChild(aBubble);
+        chatWrap.scrollTop = chatWrap.scrollHeight;
+      }, 380);
+    }
+
+    sendChatBtn.onclick = sendChat;
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendChat();
+      }
+    });
+
+    renderCard(DEFAULT_QUOTES[0]);
+  </script>
+</body>
+</html>
