@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="暖心小語" />
+  <title>暖心祝福鼓勵 App</title>
+  <style>
+    :root {
+      --bg1: #fff8f0;
+      --bg2: #fceee3;
+      --card: rgba(255, 255, 255, 0.92);
+      --accent: #e07a5f;
+      --accent-soft: rgba(224, 122, 95, 0.14);
+      --text: #3d342f;
+      --muted: #8c7b72;
+      --border: rgba(61, 52, 47, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      height: 100%; max-width: 480px; margin: 0 auto;
+      display: flex; flex-direction: column;
+      position: relative;
+    }
+
+    header {
+      padding: 16px 20px 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 18px; font-weight: 800; letter-spacing: 0.5px;
+    }
+    .head-btns { display: flex; gap: 8px; }
+    .pill-btn {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    /* Category Tabs */
+    .tabs {
+      display: flex; gap: 8px;
+      padding: 6px 20px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px; font-weight: 600;
+      background: rgba(255,255,255,0.6);
+      color: var(--muted);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(224, 122, 95, 0.28);
+    }
+
+    /* Main Card Stage */
+    main {
+      flex: 1;
+      padding: 8px 20px 28px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 22px;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 290px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: 28px;
+      padding: 28px 24px 22px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(139, 94, 60, 0.12);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      position: relative;
+    }
+    .card.pop {
+      transform: scale(0.96);
+      opacity: 0.4;
+    }
+
+    .card-top {
+      width: 100%;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tag {
+      font-size: 11px; font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .fav-btn {
+      background: transparent; border: none;
+      font-size: 22px; cursor: pointer;
+      padding: 2px; line-height: 1;
+      transition: transform 0.15s;
+    }
+    .fav-btn:active { transform: scale(1.25); }
+
+    .card-emoji { font-size: 40px; margin: 12px 0 8px; }
+    .quote-text {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.65;
+      letter-spacing: 0.3px;
+      color: var(--text);
+      margin: 8px 0;
+      word-break: break-word;
+    }
+    .quote-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .card-footer {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 14px;
+      opacity: 0.75;
+    }
+
+    /* Draw Button */
+    .draw-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #e07a5f 0%, #f2a65a 100%);
+      color: #fff;
+      font-size: 17px; font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(224, 122, 95, 0.32);
+      transition: transform 0.15s;
+    }
+    .draw-btn:active { transform: scale(0.97); }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(61, 52, 47, 0.45);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 360px; max-height: 80vh;
+      background: #fffdf9;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      display: flex; flex-direction: column;
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+    .modal textarea, .modal input, .modal select {
+      width: 100%; padding: 10px 12px;
+      border-radius: 12px; border: 1px solid #e5d8ce;
+      background: #fff; color: var(--text);
+      font-size: 14px; font-family: inherit;
+      margin-bottom: 10px;
+    }
+    .modal textarea { min-height: 84px; resize: none; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .btn {
+      border: none; padding: 9px 15px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-cancel { background: #f1e8e1; color: var(--muted); }
+    .btn-save { background: var(--accent); color: #fff; }
+
+    .fav-list {
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .fav-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .fav-item-text { font-size: 14px; line-height: 1.5; font-weight: 600; }
+    .fav-item-tag { font-size: 11px; color: var(--accent); margin-top: 4px; }
+    .del-btn { background: transparent; border: none; color: #b8a9a0; font-size: 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><span>🌤️</span><span>暖心小語</span></div>
+      <div class="head-btns">
+        <button class="pill-btn" id="openFavBtn">❤️ 收藏</button>
+        <button class="pill-btn" id="openAddBtn">＋ 新增</button>
+      </div>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-cat="all">全部隨機</button>
+      <button class="tab" data-cat="comfort">溫柔安慰</button>
+      <button class="tab" data-cat="cheer">加油打氣</button>
+      <button class="tab" data-cat="luck">好運祝福</button>
+    </div>
+
+    <main>
+      <div class="card" id="card">
+        <div class="card-top">
+          <span class="tag" id="cardTag">好運祝福</span>
+          <button class="fav-btn" id="favBtn" title="收藏">🤍</button>
+        </div>
+        <div>
+          <div class="card-emoji" id="cardEmoji">✨</div>
+          <div class="quote-text" id="quoteText">今天不用做到一百分，有好好照顧自己就已經很棒了。</div>
+          <div class="quote-sub" id="quoteSub">先深呼吸一下，剩下的慢慢來。</div>
+        </div>
+        <div class="card-footer" id="cardFooter">點下方按鈕再抽一張</div>
+      </div>
+
+      <button class="draw-btn" id="drawBtn">✨ 抽一張今日祝福</button>
+    </main>
+  </div>
+
+  <!-- Add Modal -->
+  <div class="modal-bg" id="addModal">
+    <div class="modal">
+      <h3>新增我的專屬語錄</h3>
+      <textarea id="newText" placeholder="寫下一句想鼓勵自己或祝福自己的話..."></textarea>
+      <input type="text" id="newSub" placeholder="補充小提醒（可留空）" />
+      <select id="newCat">
+        <option value="comfort">溫柔安慰</option>
+        <option value="cheer">加油打氣</option>
+        <option value="luck">好運祝福</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" id="cancelAddBtn">取消</button>
+        <button class="btn btn-save" id="saveAddBtn">存進卡池</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fav Modal -->
+  <div class="modal-bg" id="favModal">
+    <div class="modal">
+      <h3>❤️ 我的收藏語錄</h3>
+      <div class="fav-list" id="favList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" id="closeFavBtn">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CAT_LABELS = { comfort: "溫柔安慰", cheer: "加油打氣", luck: "好運祝福" };
+    const CAT_EMOJIS = { comfort: "🍵", cheer: "🔥", luck: "🍀" };
+
+    const DEFAULT_QUOTES = [
+      { id: "d1", cat: "comfort", text: "今天不用做到一百分，有好好照顧自己就已經很棒了。", sub: "先深呼吸一下，剩下的慢慢來。" },
+      { id: "d2", cat: "comfort", text: "累了就先停下來休息，這不是偷懶，是在幫自己充電。", sub: "你已經很努力撐到現在了。" },
+      { id: "d3", cat: "comfort", text: "允許自己偶爾心情不好，雲散開後陽光一直都在。", sub: "不用急著馬上變開心。" },
+      { id: "d4", cat: "comfort", text: "不管別人怎麼看，你的人生節奏本來就只需要自己舒服。", sub: "慢一點沒關係，走穩比較重要。" },
+      { id: "d5", cat: "cheer", text: "你比自己想像的還要強大，以前難熬的日子不也都走過來了嗎？", sub: "再給自己一點點信任。" },
+      { id: "d6", cat: "cheer", text: "不用一次看見整條樓梯，先踏穩眼前這一步就好。", sub: "做一點點也是在前進。" },
+      { id: "d7", cat: "cheer", text: "把注意力放在你做得到的小事上，自信會一點一點長回來。", sub: "今天先完成一件小事就很讚。" },
+      { id: "d8", cat: "cheer", text: "每一次重新開始，都是帶著經驗升級的你。", sub: "你正在變得越來越厲害。" },
+      { id: "d9", cat: "luck", text: "願你今天遇見的所有小事，都剛剛好偏向你這邊。", sub: "好運正在路上。" },
+      { id: "d10", cat: "luck", text: "祝你吃得好、睡得香，心裡沒有煩心事，錢包永遠鼓鼓的。", sub: "這就是最棒的日常。" },
+      { id: "d11", cat: "luck", text: "有些意想不到的好事，正在悄悄朝你走來。", sub: "保持一點點期待吧。" },
+      { id: "d12", cat: "luck", text: "願你所盼皆如願，所行皆坦途，平安又順心。", sub: "今天也是被祝福的一天。" }
+    ];
+
+    let customQuotes = JSON.parse(localStorage.getItem("blessing_custom") || "[]");
+    let favIds = JSON.parse(localStorage.getItem("blessing_favs") || "[]");
+    let activeCat = "all";
+    let currentQuote = DEFAULT_QUOTES[0];
+
+    const card = document.getElementById("card");
+    const cardTag = document.getElementById("cardTag");
+    const cardEmoji = document.getElementById("cardEmoji");
+    const quoteText = document.getElementById("quoteText");
+    const quoteSub = document.getElementById("quoteSub");
+    const favBtn = document.getElementById("favBtn");
+    const drawBtn = document.getElementById("drawBtn");
+    const addModal = document.getElementById("addModal");
+    const favModal = document.getElementById("favModal");
+    const favList = document.getElementById("favList");
+
+    function getAllQuotes() {
+      return [...DEFAULT_QUOTES, ...customQuotes];
+    }
+
+    function renderCard(q) {
+      currentQuote = q;
+      cardTag.textContent = CAT_LABELS[q.cat] || "祝福";
+      cardEmoji.textContent = CAT_EMOJIS[q.cat] || "✨";
+      quoteText.textContent = q.text;
+      quoteSub.textContent = q.sub || "";
+      quoteSub.style.display = q.sub ? "block" : "none";
+      favBtn.textContent = favIds.includes(q.id) ? "❤️" : "🤍";
+    }
+
+    function drawOne() {
+      const pool = getAllQuotes().filter(q => activeCat === "all" || q.cat === activeCat);
+      if (!pool.length) return;
+      let next = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && next.id === currentQuote.id) {
+        next = pool[(pool.indexOf(next) + 1) % pool.length];
+      }
+      card.classList.add("pop");
+      setTimeout(() => {
+        renderCard(next);
+        card.classList.remove("pop");
+      }, 160);
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        drawOne();
+      };
+    });
+
+    drawBtn.onclick = drawOne;
+
+    favBtn.onclick = () => {
+      const id = currentQuote.id;
+      if (favIds.includes(id)) {
+        favIds = favIds.filter(x => x !== id);
+      } else {
+        favIds.push(id);
+      }
+      localStorage.setItem("blessing_favs", JSON.stringify(favIds));
+      favBtn.textContent = favIds.includes(id) ? "❤️" : "🤍";
+    };
+
+    document.getElementById("openAddBtn").onclick = () => addModal.classList.add("open");
+    document.getElementById("cancelAddBtn").onclick = () => addModal.classList.remove("open");
+    document.getElementById("saveAddBtn").onclick = () => {
+      const text = document.getElementById("newText").value.trim();
+      const sub = document.getElementById("newSub").value.trim();
+      const cat = document.getElementById("newCat").value;
+      if (!text) return;
+      const newItem = { id: "c" + Date.now(), cat, text, sub };
+      customQuotes.push(newItem);
+      localStorage.setItem("blessing_custom", JSON.stringify(customQuotes));
+      document.getElementById("newText").value = "";
+      document.getElementById("newSub").value = "";
+      addModal.classList.remove("open");
+      renderCard(newItem);
+    };
+
+    document.getElementById("openFavBtn").onclick = () => {
+      const all = getAllQuotes();
+      const favs = all.filter(q => favIds.includes(q.id));
+      favList.innerHTML = favs.length ? "" : `<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0;">還沒有收藏的語錄，看到喜歡的就點一下愛心吧！</div>`;
+      favs.forEach(q => {
+        const el = document.createElement("div");
+        el.className = "fav-item";
+        el.innerHTML = `
+          <div>
+            <div class="fav-item-text">${q.text}</div>
+            <div class="fav-item-tag">${CAT_LABELS[q.cat] || "祝福"}</div>
+          </div>
+          <button class="del-btn" title="移除收藏">✕</button>
+        `;
+        el.querySelector(".del-btn").onclick = () => {
+          favIds = favIds.filter(x => x !== q.id);
+          localStorage.setItem("blessing_favs", JSON.stringify(favIds));
+          if (currentQuote.id === q.id) favBtn.textContent = "🤍";
+          document.getElementById("openFavBtn").click();
+        };
+        favList.appendChild(el);
+      });
+      favModal.classList.add("open");
+    };
+    document.getElementById("closeFavBtn").onclick = () => favModal.classList.remove("open");
+
+    drawOne();
+  </script>
+</body>
+</html>
